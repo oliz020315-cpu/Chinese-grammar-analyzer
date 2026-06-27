@@ -124,7 +124,20 @@ class GrammarAnalyzer {
    */
   static NON_COMPLEMENT = (typeof window !== 'undefined' && window.MoxiPatternsConfig)
     ? window.MoxiPatternsConfig.nonComplementWords
-    : ['觉得', '懂得', '晓得', '获得', '取得', '赢得', '记得', '值得', '懒得', '免得', '博得'];
+    : ['觉得', '懂得', '晓得', '获得', '取得', '赢得', '记得', '值得', '懒得', '免得', '博得',
+       '显得', '使得', '舍得', '不由得', '不得了', '不得已', '来得及', '来不及', '忍不住', '舍不得'];
+
+  /**
+   * 复合词排除映射 — 语法标记字 → 含该字但非语法标记的固定复合词列表。
+   * 例如"认为"中的"为"是构词语素非介词。在分析后处理阶段过滤误匹配。
+   *
+   * 每个目标字映射到一个前缀树（trie）用于高效查找，或映射到字符串数组。
+   * 来源: patterns-config.js COMPOUND_WORD_EXCLUSIONS
+   * @type {Object.<string, string[]>}
+   */
+  static EXCLUSION_COMPOUNDS = (typeof window !== 'undefined' && window.MoxiPatternsConfig && window.MoxiPatternsConfig.compoundWordExclusions)
+    ? window.MoxiPatternsConfig.compoundWordExclusions
+    : {};
 
   /**
    * 匹配来源优先级映射（数值越大优先级越高）。
@@ -1116,6 +1129,12 @@ class GrammarAnalyzer {
       });
     }
 
+    // Phase 5.8: Compound word exclusion — filter matches where the target grammar
+    // character is actually a constituent morpheme of a known compound word.
+    // e.g., "认为" contains "为" but "为" here is not a preposition.
+    // Source: patterns-config.js COMPOUND_WORD_EXCLUSIONS
+    result.matches = this._excludeCompounds(result.matches);
+
     // Phase 6: Calculate distribution
     for (const m of result.matches) {
       result.levelDistribution[m.level] = (result.levelDistribution[m.level] || 0) + 1;
@@ -1382,6 +1401,9 @@ Example output:
       // Re-run Phase 5 重叠消解（复用统一方法，保持与本地分析一致）
       localResult.matches = this._resolveOverlaps(localResult.matches);
 
+      // Phase 5.8: Compound word exclusion (same as in analyze())
+      localResult.matches = this._excludeCompounds(localResult.matches);
+
       // Re-sort, recalculate
       localResult.matches.sort((a, b) => a.position - b.position);
       localResult.levelDistribution = {};
@@ -1477,15 +1499,12 @@ Example output:
         const overlap = Math.max(0, Math.min(fEnd, mEnd) - Math.max(fStart, mStart));
         if (overlap === 0) continue;
         if (f.level !== m.level) {
-          // 同一位置的不同等级 → 取更高等级
-          const fLen = f.pattern.length, mLen = m.pattern.length;
-          const shorterLen = Math.min(fLen, mLen);
-          if (overlap >= shorterLen * 0.8) {
-            if (m.level > f.level) { filtered[j] = m; dominated = true; break; }
-            else { dominated = true; break; }
-          }
+          // v5.4: 不同等级的匹配代表不同语法层次 → 始终共存
           continue;
         }
+
+        const fLen = f.pattern.length, mLen = m.pattern.length;
+        const shorterLen = Math.min(fLen, mLen);
 
         const fP = srcPrio(f), mP = srcPrio(m);
         if (fP > mP) { dominated = true; break; }
@@ -1495,8 +1514,8 @@ Example output:
         if (mStart >= fStart && mEnd <= fEnd && m.pattern.length < f.pattern.length) { dominated = true; break; }
         if (fStart >= mStart && fEnd <= mEnd && f.pattern.length < m.pattern.length) { filtered[j] = m; dominated = true; break; }
 
-        const shorterLen = Math.min(f.pattern.length, m.pattern.length);
-        if (overlap > shorterLen * 0.5) {
+        const lenCheck = Math.min(f.pattern.length, m.pattern.length);
+        if (overlap > lenCheck * 0.5) {
           if (m.pattern.length >= f.pattern.length) { filtered[j] = m; }
           dominated = true; break;
         }
@@ -1507,6 +1526,63 @@ Example output:
   }
 
   /**
+   * 复合词排除 — 过滤匹配结果中目标语法字实为构词语素的误匹配。
+   *
+   * 原理：对于每个匹配结果，检查其覆盖的文本是否包含目标语法字
+   *（如"的"、"得"、"为"、"把"等）。如果该字实际属于一个已知的复合词
+   *（如"认为"中的"为"），则排除此匹配。
+   *
+   * 覆盖规则：
+   *  - 如果匹配文本本身就是一个复合词 → 直接排除
+   *  - 如果匹配文本相邻上下文构成了复合词 → 检查匹配的目标字是否落在复合词内
+   *
+   * @param {MatchResult[]} matches - 待过滤的匹配列表
+   * @returns {MatchResult[]} 过滤后的匹配列表
+   */
+  _excludeCompounds(matches) {
+    const exclusions = GrammarAnalyzer.EXCLUSION_COMPOUNDS;
+    if (!exclusions || Object.keys(exclusions).length === 0) return matches;
+
+    return matches.filter((m) => {
+      // Skip phrase and LLM matches — they are already fully-checked
+      if (m.source === 'phrase' || m.source === 'llm') return true;
+
+      const matchedText = m.pattern;
+
+      // For each target character that has exclusion rules, check if it appears
+      // in this match as part of a known compound word
+      for (const [targetChar, compoundList] of Object.entries(exclusions)) {
+        if (!Array.isArray(compoundList) || compoundList.length === 0) continue;
+        if (!matchedText.includes(targetChar)) continue;
+
+        // Check if the matched text itself IS a compound word from the exclusion list
+        if (compoundList.includes(matchedText)) {
+          return false;
+        }
+
+        // Check if the targetChar inside matchedText is part of a known compound
+        for (const compound of compoundList) {
+          if (compound.length < 2) continue;
+
+          // Find where targetChar appears in matchedText
+          let idx = matchedText.indexOf(compound);
+          if (idx === -1) {
+            // Also check: does matchedText overlap with compound-in-adjacent-context?
+            // For simplicity, check if compound starts/ends at the match boundary
+            // This is a coarse filter; the regex-based lookbehind in patterns handles precision
+            continue;
+          }
+
+          // The compound word is embedded in the matched text → exclude this match
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  /**
    * 基于加权频率分布计算建议的 HSK 等级 (1-6)。
    * 使用 count² 加权，使高频等级有更大影响。
    * @param {AnalysisResult} result - 分析结果
@@ -1514,14 +1590,26 @@ Example output:
    */
   _suggestLevel(result) {
     if (!result.matches.length) return 1;
+    const maxLevel = result.maxLevel || 1;
+
+    // 防止低等级基础词（人称代词、的、了、很）淹没高等级信号：
+    //   - 每个等级的权重 = count² × level（高等级天然加权）
+    //   - 高等级出现时设置最低门槛
     let weightedSum = 0, totalWeight = 0;
     for (const [lvl, count] of Object.entries(result.levelDistribution)) {
-      const numericLvl = parseInt(lvl, 10); // 显式转换，避免字符串乘法的隐式转换
-      const w = count * count;
+      const numericLvl = parseInt(lvl, 10);
+      const w = count * count * numericLvl; // v5.4: level-weighted count²
       weightedSum += numericLvl * w;
       totalWeight += w;
     }
-    return Math.max(1, Math.min(7, Math.round(weightedSum / totalWeight)));
+    const avg = Math.round(weightedSum / totalWeight);
+
+    // 最高等级下限：当文本中出现较高等级语法点时，应当提升基础判定
+    if (maxLevel >= 6 && avg < 3) return 3;
+    if (maxLevel >= 5 && avg < 2) return 2;
+    if (maxLevel >= 4 && avg < 2) return 2;
+
+    return Math.max(1, Math.min(7, avg));
   }
 
   /**

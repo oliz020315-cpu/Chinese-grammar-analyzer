@@ -107,7 +107,7 @@ const BUILTIN_PATTERNS = [
   {pattern: /高高兴兴|开开心心|快快乐乐|干干净净|整整齐齐|安安静静|舒舒服服|清清楚楚|明明白白|简简单单|热热闹闹|漂漂亮亮|白白胖胖|大大小小|老老实实|认认真真|踏踏实实|仔仔细细|马马虎虎|平平淡淡|普普通通|清清爽爽|端端正正|稳稳当当/g, level: 2, desc_zh: '形容词重叠（AABB式）', desc_en: 'Adjective reduplication (AABB)'},
 
   // ─── 数量短语 ───
-  {pattern: /[一二三四五六七八九十百千万两零半][个只条张本位名次间把朵块片双对群批套串碗杯瓶斤公斤米号岁年天月日种位分秒期届][\u4e00-\u9fff]?/g, level: 1, desc_zh: '数量词（数+量词）', desc_en: 'Numeral+classifier'},
+  {pattern: /[一二三四五六七八九十百千万两零半\d][个只条张本位名次间把朵块片双对群批套串碗杯瓶斤公斤米号岁年天月日种位分秒期届册幅颗扇匹][一-鿿]?/g, level: 1, desc_zh: '数量词（数+量词）', desc_en: 'Numeral+classifier'},
 
   // ─── 代词 ───
   {pattern: /我[们]?|你[们]?|(?<!其)他[们]?|她[们]?|它[们]?/g, level: 1, desc_zh: '人称代词', desc_en: 'Personal pronoun'},
@@ -123,8 +123,8 @@ const BUILTIN_PATTERNS = [
   // 的字结构：前面是修饰语（2-6字），后面是名词中心语（1-4字）
   // 排除"好吃/真的/是的/似的/对了/好了/错了/多了"等词语内嵌"的"
   {pattern: /(这个|那个|我|你|他|她|它|什么|怎么|哪|谁|好看|好听|好玩|好吃|好喝|漂亮|干净|聪明|重要|简单|复杂|新|旧|大|小|高|低|长|短|远|近|快|慢|便宜|贵|安全|危险|热闹|安静|冷|热|忙|累|开心|难过|伤心|高兴|生气|害怕|担心|奇怪|特别|普通|一般|正常|不对|不坏|不错|不好|最|很|非常|太|真|比较|更|一样|不同|各种|所有|一些|这些|那些|很多|很少|很大|很小|几个|几|一|二|三|四|五|六|七|八|九|十|百|千|万|红|白|黑|蓝|绿|黄|红|紫|灰|粉|中国|美国|英国|法国|德国|日本|韩国|北京|上海|广州|深圳|学校|医院|公司|银行|商店|饭店|老师|学生|医生|朋友|同学|妈妈|爸爸|哥哥|姐姐|弟弟|妹妹|先生|女士|小孩|大人|男人|女人|男孩|女孩|书|菜|衣服|水果|茶|水|米饭|面包|车|房子|手机|电脑|电影|音乐|问题|办法|事情|工作|学习|生活|天气|名字|地方|时候|样子|颜色|大小|长短|东西|人们|上次|这次|那次|下次|哪次|红色|白色|黑色|蓝色|绿色|黄色|紫色|灰色|粉色|好看|漂亮|可爱|有趣|无聊|有用|没用|重要|简单|复杂|困难|容易|好吃|好喝|好看|好听|好玩|辛苦|厉害|糟糕|干净|脏|整齐|乱|安静|吵|高兴|难过|伤心|开心|生气|害怕|担心|着急|奇怪|满意|不满|舒服|不舒服|冷|热|凉|暖|酸|甜|苦|辣|咸|香|臭)[的][\u4e00-\u9fff]{1,4}/g, level: 1, desc_zh: '结构助词（…的…）', desc_en: 'Structural particle (…的…)'},
-  // 得字补语：前面不能是非补语词（觉得/懂得/晓得/获得/取得/赢得/记得/值得/懒得/免得/博得/晓得/使得/显得/取得/赢得/舍得/忍不住/忍不住/要得），前面必须是动词/形容词
-  {pattern: /(?<![觉懂晓获取赢记值懒免博得使显舍得忍要])(?<=[\u4e00-\u9fff])得[\u4e00-\u9fff]{1,10}/g, level: 3, desc_zh: '程度/状态补语（…得…）', desc_en: 'Degree/state complement (…得…)'},
+  // 得字补语 v5.4：扩展非补语词排除字符集，新增 不由得/不得了/不得已/来不及/来得及/忍不住/舍不得
+  {pattern: /(?<![觉懂晓获取赢记值懒免博得使显舍得忍要不来])(?<=[\u4e00-\u9fff])得[\u4e00-\u9fff]{1,10}/g, level: 3, desc_zh: '程度/状态补语（…得…）', desc_en: 'Degree/state complement (…得…)'},
 
   // ─── 简单并列结构 ───
   {pattern: /[\u4e00-\u9fff]{2,6}并[\u4e00-\u9fff]{2,6}/g, level: 3, desc_zh: '并列结构（A并B）', desc_en: 'Coordinating structure (A and B)'},
@@ -147,6 +147,13 @@ const BUILTIN_PATTERNS = [
   {pattern: /再[来看去吃说写做]/g, level: 1, desc_zh: '副词（再）', desc_en: 'Adverb (再)'},
   {pattern: /先[^，。？！]{0,4}[然后再后]/g, level: 1, desc_zh: '时间副词（先…再）', desc_en: 'Adverb (先…再)'},
 
+  // ─── 新增：钱数/日期/时间表示法（v5.4） ───
+  {pattern: /\d+[.．]\d+[块元钱]|[零一二三四五六七八九十百千万亿]+[块元钱]|\d+[块元钱]/g, level: 1, desc_zh: '钱数表示法（…块/元）', desc_en: 'Money expression'},
+  {pattern: /\d{4}[年\-\/\.]\d{1,2}[月\-\/\.]\d{1,2}[日号]?/g, level: 1, desc_zh: '日期表示法（X年X月X日）', desc_en: 'Date expression (YYYY/MM/DD)'},
+  {pattern: /\d{1,2}[:：]\d{2}|\d{1,2}[点时]\d{1,2}[分]?|[零一二两三四五六七八九十]+[点][零一二三四五六七八九十半]+[分]?/g, level: 1, desc_zh: '时间表示法（X点X分）', desc_en: 'Clock time expression'},
+
+  // ─── 新增：结构助词"地"（v5.4） ───
+  {pattern: /(?<=[\u4e00-\u9fff])(?<![目的基各所在之此本土境])(地)(?![址图面带球铁盘方下上王位])[\u4e00-\u9fff]{1,6}/g, level: 1, desc_zh: '结构助词（…地+V）', desc_en: 'Adverbial particle (地)'},
   // ═══════════════════════════════════════════════════════════════
   // Level 2 — 初级 Elementary (HSK 2)
   // ═══════════════════════════════════════════════════════════════
@@ -219,6 +226,41 @@ const BUILTIN_PATTERNS = [
   {pattern: /看起来|看上去|看起来有点儿/g, level: 2, desc_zh: '情态副词（看起来/看上去）', desc_en: 'Modal adverb (看起来/看上去)'},
   {pattern: /一般来说|总的来说|现在看来/g, level: 3, desc_zh: '方式副词（一般来说）', desc_en: 'Manner adverb (一般来说)'},
 
+  // ─── 新增：序数/疑问/选择连词（v5.4） ───
+  {pattern: /第[一二三四五六七八九十百千\d]+[个次间位名回遍场面页节课章节期步天年月日代]?/g, level: 2, desc_zh: '序数表示法（第…）', desc_en: 'Ordinal number (第…)'},
+  {pattern: /[\u4e00-\u9fff，]{2,20}[，]?(好吗|可以吗|行吗|怎么样)[？?]?/g, level: 2, desc_zh: '附加疑问（…好吗/可以吗/行吗/怎么样）', desc_en: 'Tag question (好吗/可以吗/行吗/怎么样)'},
+  {pattern: /是不是[\u4e00-\u9fff]{1,15}/g, level: 2, desc_zh: '正反疑问（是不是+VP）', desc_en: 'A-not-A question (是不是+VP)'},
+  {pattern: /[\u4e00-\u9fff，]{2,25}吧[？！?]/g, level: 2, desc_zh: '推测疑问（…吧？）', desc_en: 'Conjectural question (…吧?)'},
+  {pattern: /(?<![许])或(?![者许然则])|或者/g, level: 2, desc_zh: '选择连词（或/或者）', desc_en: 'Alternative conjunction (或/或者)'},
+
+  // ─── 新增：概数表示法（v5.4） ───
+  {pattern: /几[十百千]?[多个只条张本件位次间块瓶杯双对群]/g, level: 2, desc_zh: '概数表示法（几十+量词）', desc_en: 'Approximate number (几+CL)'},
+  {pattern: /\d+多[个只条张本件位次间块岁天年月周]|[一二三四五六七八九]十多[个只条张本件位次间块岁]/g, level: 2, desc_zh: '概数表示法（数+多+量词）', desc_en: 'Approximate number (N+多+CL)'},
+
+  // ─── 新增：疑问代词扩展（v5.4） ───
+  {pattern: /为什么|怎么样|怎样/g, level: 2, desc_zh: '疑问代词（为什么/怎么样/怎样）', desc_en: 'Interrogative (为什么/怎么样/怎样)'},
+  {pattern: /什么时候|什么样/g, level: 2, desc_zh: '疑问代词（什么时候/什么样）', desc_en: 'Interrogative (什么时候/什么样)'},
+
+  // ─── 新增：比较句扩展（v5.4） ───
+  {pattern: /比[\u4e00-\u9fff]{1,12}[一些一点]/g, level: 2, desc_zh: '比较句（比…一些/一点）', desc_en: 'Comparative (比…一些/一点)'},
+
+  // ─── 新增：口语格式/短时表达（v5.4） ───
+  {pattern: /不一会儿/g, level: 2, desc_zh: '短时表达（不一会儿）', desc_en: 'Short time (不一会儿)'},
+  {pattern: /还是[\u4e00-\u9fff]{1,15}吧/g, level: 2, desc_zh: '口语格式（还是…吧）', desc_en: 'Spoken format (还是…吧)'},
+
+  // ─── 新增：趋向补语/状态补语（v5.4） ───
+  {pattern: /(?<=[上下进出回过起])[来去](?![了着过\u4e00-\u9fff])/g, level: 2, desc_zh: '简单趋向补语（Vd+来/去）', desc_en: 'Simple directional complement (Vd+来/去)'},
+  {pattern: /(?<![觉懂晓获取赢记值懒免博得使显舍得忍要])(?<=[\u4e00-\u9fff])得不[\u4e00-\u9fff]{1,4}/g, level: 2, desc_zh: '状态补语否定（V+得不+Adj）', desc_en: 'State complement negation (V+得不+Adj)'},
+
+  // ─── 新增：特殊句式（v5.4） ───
+  {pattern: /有(?:趣|用|名|道理|意义|关系|经验|能力|效果|办法|希望|信心|把握|必要|好处|坏处|价值|前途|出息|意思|帮助|影响|礼貌|教养|水平|责任|压力|可能|意见|问题)/g, level: 2, desc_zh: '"有"字句（有+抽象名词）', desc_en: '"有" sentence (abstract noun)'},
+  {pattern: /[送给借还递发寄留交带卖退租赔赏奖派]给[\u4e00-\u9fff]{1,8}/g, level: 2, desc_zh: '双宾语句（V给+人+物）', desc_en: 'Double object (V给+N+thing)'},
+  {pattern: /什么的(?!时候|样)/g, level: 2, desc_zh: '列举未尽（…什么的）', desc_en: 'Enumeration (什么的)'},
+
+  // ─── 新增：紧缩复句/日期（v5.4） ───
+  {pattern: /[\u4e00-\u9fff]{1,3}了(就|再|才|还|又|然后|接着|马上|立刻|便)[\u4e00-\u9fff]{1,8}/g, level: 2, desc_zh: '紧缩复句（V1了…V2）', desc_en: 'Condensed clause (V1了…V2)'},
+  {pattern: /[数字序]?(\d{4}|\d{2}|\d{1})[年](\d{1,2})[月](\d{1,2})[日号]/g, level: 2, desc_zh: '日期表达（年月日 连写式）', desc_en: 'Date expression (year/month/day continuous)'},
+  {pattern: /(?:\d{1,2}[年]|[一二三四五六七八九十\d]{1,2}[年])?(?:\d{1,2}[月]|[一二三四五六七八九十\d]{1,2}[月])(?:\d{1,2}[日号]|[一二三四五六七八九十\d]{1,2}[日号])/g, level: 2, desc_zh: '日期表达（年月日）', desc_en: 'Date expression'},
   // ═══════════════════════════════════════════════════════════════
   // Level 3 — 中级 Intermediate (HSK 3-4)
   // ═══════════════════════════════════════════════════════════════
@@ -304,6 +346,46 @@ const BUILTIN_PATTERNS = [
   {pattern: /越来越[\u4e00-\u9fff]{1,6}/g, level: 3, desc_zh: '越来越', desc_en: '越来越 (More and more)'},
   {pattern: /对[\u4e00-\u9fff]{1,8}[感兴趣满意意思]/g, level: 3, desc_zh: '对……（感兴趣/满意）', desc_en: '对…(interested/satisfied)'},
   {pattern: /除了/g, level: 3, desc_zh: '介词（除了）', desc_en: 'Preposition (除了)'},
+  // ─── 新增：程度补语扩展（v5.4） ───
+  {pattern: /[\u4e00-\u9fff]{1,5}得很(?!好|多|快|大|小)/g, level: 3, desc_zh: '程度补语（…得很）', desc_en: 'Degree complement (…得很)'},
+  {pattern: /[\u4e00-\u9fff]{1,5}极了/g, level: 3, desc_zh: '程度补语（…极了）', desc_en: 'Degree complement (…极了)'},
+  {pattern: /(?<![打杀饥冻气急])([烦困累饿冻热涩酸痛妇忙涨贵穷])死了(?!心)/g, level: 3, desc_zh: '程度补语（…死了）', desc_en: 'Degree complement (…死了)'},
+
+  // ─── 新增：比较句变体（v5.4） ───
+  {pattern: /比[\u4e00-\u9fff]{1,8}[看听说读写做走跑吃喝玩乐睡学唱]得[\u4e00-\u9fff]{1,4}/g, level: 3, desc_zh: '比较句（比…V+得+Adj）', desc_en: 'Comparative (比…V+得+Adj)'},
+  {pattern: /不比[\u4e00-\u9fff]{1,12}/g, level: 3, desc_zh: '比较句（A不比B+Adj）', desc_en: 'Comparative (不比…)'},
+  {pattern: /[\u4e00-\u9fff]{1,4}得比[\u4e00-\u9fff]{1,8}[\u4e00-\u9fff]{1,4}/g, level: 3, desc_zh: '比较句（V+得+比+B+Adj）', desc_en: 'Comparative (V+得+比+B+Adj)'},
+  {pattern: /比[\u4e00-\u9fff]{1,8}[多早晚少][\u4e00-\u9fff]{1,6}\d+[个次天年月周分钟钟头小时秒钟]/g, level: 3, desc_zh: '比较句（比…多/少/早/晚+V+数量）', desc_en: 'Comparative (比…多/少/早/晚+V+Num)'},
+
+  // ─── 新增：把字句完整形式（v5.4） ───
+  {pattern: /把[\u4e00-\u9fff]{1,10}[放挂摆贴写画寄送拿扔丢搬移藏][在到][\u4e00-\u9fff]{1,8}/g, level: 3, desc_zh: '把字句（把+N+V+在/到+处所）', desc_en: '把-construction (把+N+V+在/到+place)'},
+  {pattern: /把[\u4e00-\u9fff]{1,8}[送交递还寄发卖退租借]给[\u4e00-\u9fff]{1,8}/g, level: 3, desc_zh: '把字句（把+N1+V+给+N2）', desc_en: '把-construction (把+N1+V+给+N2)'},
+  {pattern: /把[\u4e00-\u9fff]{1,10}[打扫洗收拾整理修改检查翻译复习预习学习][干净好完清楚]/g, level: 3, desc_zh: '把字句（把+N+V+结果补语）', desc_en: '把-construction (把+N+V+result)'},
+
+  // ─── 新增：被动句变体（v5.4） ───
+  {pattern: /[叫让][\u4e00-\u9fff]{1,8}[给][\u4e00-\u9fff]{1,8}/g, level: 3, desc_zh: '被动句（叫/让…给+V）', desc_en: 'Passive (叫/让…给+V)'},
+
+  // ─── 新增：复句格式（v5.4） ───
+  {pattern: /一会儿[\u4e00-\u9fff]{1,8}一会儿[\u4e00-\u9fff]{1,8}/g, level: 3, desc_zh: '并列（一会儿…一会儿…）', desc_en: 'Alternating (一会儿…一会儿…)'},
+  {pattern: /(?<![就才也还])[\u4e00-\u9fff]{1,4}是[\u4e00-\u9fff]{1,4}[，,]\s*[就是不过]/g, level: 3, desc_zh: '转折（X是X，就是/不过…）', desc_en: 'Concessive (X是X, 就是/不过…)'},
+  {pattern: /不是[\u4e00-\u9fff，]{1,20}[吗么][？！?]/g, level: 3, desc_zh: '反问句（不是……吗？）', desc_en: 'Rhetorical question (不是…吗?)'},
+
+  // ─── 新增：疑问代词非疑问用法（v5.4） ───
+  {pattern: /什么[\u4e00-\u9fff]{0,3}[都也]/g, level: 3, desc_zh: '疑问代词任指（什么…都/也）', desc_en: 'Indefinite pronoun (什么…都/也)'},
+  {pattern: /谁[\u4e00-\u9fff]{0,3}[都也]/g, level: 3, desc_zh: '疑问代词任指（谁…都/也）', desc_en: 'Indefinite pronoun (谁…都/也)'},
+  {pattern: /哪[里儿][\u4e00-\u9fff]{0,3}[都也]/g, level: 3, desc_zh: '疑问代词任指（哪儿…都/也）', desc_en: 'Indefinite pronoun (哪儿…都/也)'},
+
+  // ─── 新增：固定格式（v5.4） ───
+  {pattern: /不[\u4e00-\u9fff]不[\u4e00-\u9fff]/g, level: 3, desc_zh: '固定格式（不A不B）', desc_en: 'Fixed format (不A不B)'},
+  {pattern: /[\u4e00-\u9fff]{1,4}[了过]?\d+[天年月日小时分钟秒钟周]/g, level: 3, desc_zh: '数量补语（V+时量补语）', desc_en: 'Time-measure complement (V+duration)'},
+  {pattern: /[\u4e00-\u9fff]得[上出下进回过起][来去]|[\u4e00-\u9fff]不[上出下进回过起][来去]/g, level: 3, desc_zh: '可能补语（V+得/不+趋向补语）', desc_en: 'Potential complement (V+得/不+directional)'},
+  {pattern: /一[个只条张本件位次间块瓶杯双对群批套把台架支座种]一[个只条张本件位次间块瓶杯双对群批套把台架支座种]/g, level: 3, desc_zh: '数量重叠（一量+一量）', desc_en: 'Numeral-classifier reduplication (一CL一CL)'},
+
+  // ─── 新增：紧缩复句与连动句（v5.4） ───
+  {pattern: /[\u4e00-\u9fff]{1,4}[了]就[\u4e00-\u9fff]{1,8}/g, level: 3, desc_zh: '紧缩复句（V了就V）', desc_en: 'Condensed clause (V了就V)'},
+  {pattern: /[来去][\u4e00-\u9fff]{1,10}(?![了着过地得个些])/g, level: 3, desc_zh: '连动句（来/去+V2 目的）', desc_en: 'Serial verb purpose (来/去+V2)'},
+  {pattern: /(?<![在])[\u4e00-\u9fff]{1,3}着[\u4e00-\u9fff]{1,6}[\u4e00-\u9fff]{2,8}/g, level: 3, desc_zh: '连动句（V1着+V2 方式）', desc_en: 'Serial verb manner (V1着+V2)'},
+  {pattern: /[看听说读写做走跑吃喝玩学][\u4e00-\u9fff]{1,4}[了](?![就就])[\u4e00-\u9fff]{1,10}[就再又才然后接着最后]/g, level: 3, desc_zh: '承接复句（V1了…V2）', desc_en: 'Sequential clause (V1了…V2)'},
   {pattern: /通过[\u4e00-\u9fff]{1,8}/g, level: 4, desc_zh: '介词（通过）', desc_en: 'Preposition (通过)'},
   {pattern: /按照[\u4e00-\u9fff]{1,8}/g, level: 4, desc_zh: '介词（按照）', desc_en: 'Preposition (按照)'},
 
@@ -356,6 +438,47 @@ const BUILTIN_PATTERNS = [
   {pattern: /像[\u4e00-\u9fff，]{1,12}[一样一般似的]/g, level: 4, desc_zh: '比喻（像……一样）', desc_en: 'Simile (像…一样)'},
   {pattern: /好像[\u4e00-\u9fff，]{1,12}[一样]/g, level: 4, desc_zh: '比喻（好像……一样）', desc_en: 'Simile (好像…一样)'},
 
+  // ─── 新增：把字句变体（v5.4） ───
+  {pattern: /把[\u4e00-\u9fff]{1,8}给[\u4e00-\u9fff]{1,6}[了着]/g, level: 4, desc_zh: '把字句（把…给…了/着）', desc_en: '把-construction (把…给…了/着)'},
+
+  // ─── 新增：被动句变体（v5.4） ───
+  {pattern: /[被叫让][\u4e00-\u9fff]{1,8}给[\u4e00-\u9fff]{1,6}/g, level: 4, desc_zh: '被动句（被/叫/让…给…）', desc_en: 'Passive (被/叫/让…给…)'},
+
+  // ─── 新增：趋向补语引申用法（v5.4） ───
+  {pattern: /(?:关|锁|闭|穿|戴|盖|蒙|遮|补|填|加|装|系|捆|合)[上]/g, level: 4, desc_zh: '趋向补语引申（上：结果实现）', desc_en: 'Directional complement extended (上: result)'},
+  {pattern: /(?:想|看|听|找|猜|认|觉察|分辨|领悟|感觉|发现|创造|研究|开发|制造|设计)[出]/g, level: 4, desc_zh: '趋向补语引申（出：从无到有）', desc_en: 'Directional complement extended (出: emergence)'},
+  {pattern: /(?:想|记|建立|引|唤|勾|响|提|谈|聊|讨论|筹备|组织|发动|开展|发起|兴|掀)[起]/g, level: 4, desc_zh: '趋向补语引申（起：开始/涉及）', desc_en: 'Directional complement extended (起: initiation)'},
+  {pattern: /(?:留|写|记|剩|存|订|录|省|收|买|租|摘|脱|放)[下]/g, level: 4, desc_zh: '趋向补语引申（下：留存/完成）', desc_en: 'Directional complement extended (下: retention)'},
+
+  // ─── 新增：四字格格式（v5.4） ───
+  {pattern: /大[\u4e00-\u9fff]大[\u4e00-\u9fff]/g, level: 4, desc_zh: '四字格（大A大B）', desc_en: 'Four-character pattern (大A大B)'},
+  {pattern: /一[\u4e00-\u9fff]一[\u4e00-\u9fff]/g, level: 4, desc_zh: '四字格（一A一B）', desc_en: 'Four-character pattern (一A一B)'},
+
+  // ─── 新增：复句关联词（v5.4） ───
+  {pattern: /或者[\u4e00-\u9fff，]{1,15}或者/g, level: 4, desc_zh: '选择复句（或者…或者…）', desc_en: 'Alternative (或者…或者…)'},
+  {pattern: /然而(?!说)/g, level: 4, desc_zh: '转折连词（然而）', desc_en: 'Contrastive conjunction (然而)'},
+  {pattern: /否则[\u4e00-\u9fff，]{0,10}/g, level: 4, desc_zh: '条件否定（否则）', desc_en: 'Conditional negation (否则)'},
+
+  // ─── 新增：副词扩展（v5.4） ───
+  {pattern: /即将[\u4e00-\u9fff]{1,8}/g, level: 4, desc_zh: '时间副词（即将）', desc_en: 'Time adverb (即将)'},
+  {pattern: /渐渐[\u4e00-\u9fff]{1,8}/g, level: 4, desc_zh: '时间副词（渐渐）', desc_en: 'Time adverb (渐渐)'},
+  {pattern: /尽快[\u4e00-\u9fff]{1,6}/g, level: 4, desc_zh: '时间副词（尽快）', desc_en: 'Time adverb (尽快)'},
+  {pattern: /一再[\u4e00-\u9fff]{1,6}/g, level: 4, desc_zh: '频率副词（一再）', desc_en: 'Frequency adverb (一再)'},
+  {pattern: /再三[\u4e00-\u9fff]{1,6}/g, level: 4, desc_zh: '频率副词（再三）', desc_en: 'Frequency adverb (再三)'},
+  {pattern: /几乎[\u4e00-\u9fff]{1,10}/g, level: 4, desc_zh: '程度副词（几乎）', desc_en: 'Degree adverb (几乎)'},
+  {pattern: /极(?!其|为|了)[一-鿿]{0,6}/g, level: 4, desc_zh: '程度副词（极）', desc_en: 'Degree adverb (极)'},
+  {pattern: /共[一-鿿]{0,8}/g, level: 4, desc_zh: '范围副词（共）', desc_en: 'Range adverb (共)'},
+  {pattern: /按时[一-鿿]{0,6}/g, level: 4, desc_zh: '时间副词（按时）', desc_en: 'Time adverb (按时)'},
+  {pattern: /似乎[\u4e00-\u9fff]{1,10}/g, level: 4, desc_zh: '情态副词（似乎）', desc_en: 'Modal adverb (似乎)'},
+  {pattern: /的确[\u4e00-\u9fff]{1,8}/g, level: 4, desc_zh: '语气副词（的确）', desc_en: 'Modal adverb (的确)'},
+  {pattern: /究竟[\u4e00-\u9fff]{1,12}/g, level: 4, desc_zh: '疑问副词（究竟）', desc_en: 'Interrogative adverb (究竟)'},
+
+  // ─── 新增：连词/助词/固定短语（v5.4） ───
+  {pattern: /以及/g, level: 4, desc_zh: '并列连词（以及）', desc_en: 'Coordinating conjunction (以及)'},
+  {pattern: /此外/g, level: 4, desc_zh: '补充连词（此外）', desc_en: 'Additive conjunction (此外)'},
+  {pattern: /[\u4e00-\u9fff]{1,10}似的/g, level: 4, desc_zh: '比拟助词（…似的）', desc_en: 'Simile particle (似的)'},
+  {pattern: /说不定/g, level: 4, desc_zh: '固定短语（说不定）', desc_en: 'Fixed phrase (说不定)'},
+  {pattern: /彼此/g, level: 4, desc_zh: '相互代词（彼此）', desc_en: 'Reciprocal pronoun (彼此)'},
   // ═══════════════════════════════════════════════════════════════
   // Level 5 — 高级 Advanced (HSK 5)
   // ═══════════════════════════════════════════════════════════════
@@ -423,6 +546,42 @@ const BUILTIN_PATTERNS = [
   {pattern: /怎么也[\u4e00-\u9fff]{0,4}[不没]/g, level: 5, desc_zh: '强调否定（怎么都/也+不/没）', desc_en: 'Emphatic negation (怎么都/也+不/没)'},
   {pattern: /非[\u4e00-\u9fff，]{1,10}不可/g, level: 6, desc_zh: '强调（非…不可）', desc_en: 'Emphasis (非…不可)'},
 
+  // ─── 新增：程度副词扩展（v5.4） ───
+  {pattern: /过于[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '程度副词（过于）', desc_en: 'Degree adverb (过于)'},
+  {pattern: /稍微[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '程度副词（稍微）', desc_en: 'Degree adverb (稍微)'},
+  {pattern: /大都/g, level: 5, desc_zh: '范围副词（大都）', desc_en: 'Range adverb (大都)'},
+
+  // ─── 新增：频率/持续/时间副词（v5.4） ───
+  {pattern: /不时/g, level: 5, desc_zh: '频率副词（不时）', desc_en: 'Frequency adverb (不时)'},
+  {pattern: /仍旧[\u4e00-\u9fff]{1,6}/g, level: 5, desc_zh: '持续副词（仍旧）', desc_en: 'Continuity adverb (仍旧)'},
+  {pattern: /依旧[\u4e00-\u9fff]{1,6}/g, level: 5, desc_zh: '持续副词（依旧）', desc_en: 'Continuity adverb (依旧)'},
+  {pattern: /一向[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '时间副词（一向）', desc_en: 'Time adverb (一向)'},
+  {pattern: /再次[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '频率副词（再次）', desc_en: 'Frequency adverb (再次)'},
+  {pattern: /偷偷[\u4e00-\u9fff]{1,6}/g, level: 5, desc_zh: '方式副词（偷偷）', desc_en: 'Manner adverb (偷偷)'},
+
+  // ─── 新增：语气/情态副词（v5.4） ───
+  {pattern: /毕竟/g, level: 5, desc_zh: '语气副词（毕竟）', desc_en: 'Modal adverb (毕竟)'},
+  {pattern: /不免[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '语气副词（不免）', desc_en: 'Modal adverb (不免)'},
+  {pattern: /差[一]?点儿/g, level: 5, desc_zh: '情态副词（差（一）点儿）', desc_en: 'Modal adverb (差（一）点儿)'},
+  {pattern: /干脆[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '语气副词（干脆）', desc_en: 'Modal adverb (干脆)'},
+  {pattern: /明明[\u4e00-\u9fff]{1,15}/g, level: 5, desc_zh: '语气副词（明明）', desc_en: 'Modal adverb (明明)'},
+  {pattern: /总算[\u4e00-\u9fff]{1,10}/g, level: 5, desc_zh: '语气副词（总算）', desc_en: 'Modal adverb (总算)'},
+
+  // ─── 新增：介词/连词（v5.4） ───
+  {pattern: /凭[\u4e00-\u9fff]{1,12}/g, level: 5, desc_zh: '介词（凭）', desc_en: 'Preposition (凭)'},
+  {pattern: /依据[\u4e00-\u9fff]{1,10}/g, level: 5, desc_zh: '介词（依据）', desc_en: 'Preposition (依据)'},
+  {pattern: /加上[\u4e00-\u9fff]{1,8}/g, level: 5, desc_zh: '递进连词（加上）', desc_en: 'Additive conjunction (加上)'},
+
+  // ─── 新增：程度补语扩展（v5.4） ───
+  {pattern: /[\u4e00-\u9fff]{1,6}得不得了/g, level: 5, desc_zh: '程度补语（得+不得了）', desc_en: 'Degree complement (得+不得了)'},
+  {pattern: /[\u4e00-\u9fff]{1,6}得慌/g, level: 5, desc_zh: '程度补语（得+慌）', desc_en: 'Degree complement (得+慌)'},
+  {pattern: /[\u4e00-\u9fff]{1,4}得厉害/g, level: 5, desc_zh: '程度补语（得+厉害）', desc_en: 'Degree complement (得+厉害)'},
+  {pattern: /[\u4e00-\u9fff]{1,4}(?:坏|透)了/g, level: 5, desc_zh: '程度补语（坏/透+了）', desc_en: 'Degree complement (坏/透+了)'},
+
+  // ─── 新增：固定格式（v5.4） ───
+  {pattern: /[\u4e00-\u9fff]{1,10}也好/g, level: 5, desc_zh: '让步语气（…也好）', desc_en: 'Concessive particle (也好)'},
+  {pattern: /不敢当/g, level: 5, desc_zh: '固定短语（不敢当）', desc_en: 'Fixed phrase (不敢当)'},
+  {pattern: /[\u4e00-\u9fff]来[\u4e00-\u9fff]去/g, level: 5, desc_zh: '固定格式（A来A去）', desc_en: 'Fixed pattern (A来A去)'},
   // ═══════════════════════════════════════════════════════════════════
   // Level 6 — 精通 Proficient (HSK 6 / Academic)
   // ═══════════════════════════════════════════════════════════════════
@@ -551,7 +710,9 @@ const BUILTIN_PATTERNS = [
   {pattern: /越来越[\u4e00-\u9fff]{1,6}/g, level: 2, desc_zh: '递进（越来越…）', desc_en: 'Progressive (越来越…)'},
   // 越…越…
   {pattern: /越[\u4e00-\u9fff]{1,6}越[\u4e00-\u9fff]{1,6}/g, level: 3, desc_zh: '递进（越…越…）', desc_en: 'Progressive (越…越…)'},
-];
+
+  // ─── 新增：趋向补语5引申用法（v5.4） ───
+  {pattern: /[一-鿿]{1,4}(?:下来|下去|起来|过来)(?![一-鿿])/g, level: 6, desc_zh: '趋向补语5（V+下来/下去/起来/过来）', desc_en: 'Directional complement extended 5'},];
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -693,9 +854,65 @@ const STRUCTURAL_PATTERNS = [
 
 // ═══════════════════════════════════════════════════════════════
 // NON-COMPLEMENT WORDS (含"得"但不是补语结构的词)
+// 来源: 结构助词：得 — 23个固定词中的"得"是构词语素非补语标记
 // ═══════════════════════════════════════════════════════════════
 
-const NON_COMPLEMENT_WORDS = ['觉得', '懂得', '晓得', '获得', '取得', '赢得', '记得', '值得', '懒得', '免得', '博得'];
+const NON_COMPLEMENT_WORDS = ['觉得', '懂得', '晓得', '获得', '取得', '赢得', '记得', '值得', '懒得', '免得', '博得',
+  '显得', '使得', '舍得', '不由得', '不得了', '不得已', '来得及', '来不及', '忍不住', '舍不得'];
+
+
+// ═══════════════════════════════════════════════════════════════
+// COMPOUND WORD EXCLUSIONS — 含语法标记字但实为构词语素的固定词
+//
+// 每个数组列出包含目标字但不承担语法功能的复合词。
+// analyzer.js 使用这些列表过滤误匹配，避免将构词语素
+// 当作独立的语法标记（如"认为"中的"为"不是介词）。
+//
+// 来源注释：
+//   结构助词：的 + 指示代词边界
+//   v5.4 重建 — 排除规则整合
+// ═══════════════════════════════════════════════════════════════
+
+const COMPOUND_WORD_EXCLUSIONS = {
+  // 含"得"的构词语素 — 非补语标记 (来源: 结构助词：得)
+  '得': NON_COMPLEMENT_WORDS,
+
+  // 含"的"的构词语素 — 非结构助词 (来源: 结构助词：的 + 指示代词边界)
+  '的': ['真的', '似的', '别的', '有的', '目的', '的确', '是的', '什么的', '的话', '的时候'],
+
+  // 含"为"的构词语素 — "为"是词内语素非介词/动词
+  '为': ['认为', '以为', '因为', '行为', '作为', '为何'],
+
+  // 含"把"的构词语素 — "把"是词内语素非介词/量词标记
+  '把': ['把玩', '把守', '把手', '一把'],
+
+  // 含"被"的构词语素 — "被"是词内语素非被动标记
+  '被': ['被动', '被告', '被迫', '被子', '棉被'],
+
+  // 含"叫"的构词语素 — "叫"是词内语素非使役/被动标记
+  '叫': ['叫做', '叫花子'],
+
+  // 含"让"的构词语素 — "让"是词内语素非使役标记
+  '让': ['让步', '让位'],
+
+  // 含"是"的构词语素 — "是"是词内语素非判断动词
+  '是': ['是非', '是否', '是不是'],
+
+  // 含"在"的构词语素 — "在"是词内语素非介词/进行体标记
+  '在': ['正在', '现在', '存在', '实在'],
+
+  // 含"对"的构词语素 — "对"是词内语素非介词
+  '对': ['对于', '绝对', '反对'],
+
+  // 含"向"的构词语素 — "向"是词内语素非介词
+  '向': ['向来', '风向', '走向', '向前看'],
+
+  // 含"按"的构词语素 — "按"是词内语素非介词（"按照"本身是另一个语法点）
+  '按': ['按照', '按期', '按理'],
+
+  // 含"给"的构词语素 — 动词+给复合词，"给"是结果补语成分
+  '给': ['送给', '交给']
+};
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -705,5 +922,6 @@ const NON_COMPLEMENT_WORDS = ['觉得', '懂得', '晓得', '获得', '取得', 
 window.MoxiPatternsConfig = {
   builtinPatterns: BUILTIN_PATTERNS,
   structuralPatterns: STRUCTURAL_PATTERNS,
-  nonComplementWords: NON_COMPLEMENT_WORDS
+  nonComplementWords: NON_COMPLEMENT_WORDS,
+  compoundWordExclusions: COMPOUND_WORD_EXCLUSIONS
 };
